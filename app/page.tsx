@@ -13,6 +13,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+// Import your new custom icons
+import { NextJsIcon, CloudflareIcon, SupabaseIcon, GeminiIcon } from '@/components/icons/TechStackIcons';
 
 const features = [
   {
@@ -137,7 +139,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Tech Stack Section - NEW ADDITION FOR SENIOR CREDIBILITY */}
+      {/* Tech Stack Section - UPDATED WITH REAL ICONS */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 border-t border-border/60">
         <div className="mx-auto max-w-2xl text-center mb-10">
           <h2 className="text-2xl font-bold tracking-tight">Built With Production-Grade Tools</h2>
@@ -145,31 +147,36 @@ export default function HomePage() {
             Every component chosen for scalability, cost-efficiency, and maintainability.
           </p>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 items-center justify-items-center opacity-80">
-          <div className="flex flex-col items-center gap-2">
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-              <span className="text-primary font-bold text-xs">N</span>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 items-center justify-items-center opacity-90">
+          <div className="flex flex-col items-center gap-3 group cursor-default">
+            <div className="p-3 rounded-xl bg-card/50 ring-1 ring-border/50 transition-all group-hover:ring-sky-400/40 group-hover:bg-sky-400/5">
+              <NextJsIcon className="h-8 w-8 text-white dark:text-white" />
             </div>
-            <span className="text-sm font-medium">Next.js 14</span>
+            <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">Next.js 14</span>
           </div>
-          <div className="flex flex-col items-center gap-2">
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-              <span className="text-primary font-bold text-xs">CF</span>
+          <div className="flex flex-col items-center gap-3 group cursor-default">
+            <div className="p-3 rounded-xl bg-card/50 ring-1 ring-border/50 transition-all group-hover:ring-[#F38020]/40 group-hover:bg-[#F38020]/5">
+              <CloudflareIcon className="h-8 w-8 text-[#F38020]" />
             </div>
-            <span className="text-sm font-medium">Cloudflare Workers</span>
+            <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">Cloudflare Workers</span>
           </div>
-          <div className="flex flex-col items-center gap-2">
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-              <span className="text-primary font-bold text-xs">SB</span>
+          <div className="flex flex-col items-center gap-3 group cursor-default">
+            <div className="p-3 rounded-xl bg-card/50 ring-1 ring-border/50 transition-all group-hover:ring-[#3ECF8E]/40 group-hover:bg-[#3ECF8E]/5">
+              <SupabaseIcon className="h-8 w-8 text-[#3ECF8E]" />
             </div>
-            <span className="text-sm font-medium">Supabase</span>
+            <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">Supabase</span>
           </div>
-          <div className="flex flex-col items-center gap-2">
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-              <span className="text-primary font-bold text-xs">G</span>
+          <div className="flex flex-col items-center gap-3 group cursor-default">
+            <div className="p-3 rounded-xl bg-card/50 ring-1 ring-border/50 transition-all group-hover:ring-[#4285F4]/40 group-hover:bg-[#4285F4]/5">
+              <GeminiIcon className="h-8 w-8 text-[#4285F4]" />
             </div>
-            <span className="text-sm font-medium">Gemini Flash</span>
+            <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">Gemini Flash</span>
           </div>
+        </div>
+        
+        {/* Version Indicator - Human Touch */}
+        <div className="mt-8 text-center text-xs text-muted-foreground/60">
+          v1.2.4 • Last updated Dec 2026 • Built for portfolio demonstration using synthetic data
         </div>
       </section>
     </div>
