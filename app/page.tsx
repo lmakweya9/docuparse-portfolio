@@ -1,3 +1,4 @@
+// app/page.tsx
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -77,6 +78,8 @@ export default function HomePage() {
               batches, extracts structured financial data with 93% accuracy, and streams results to a 
               real-time editable workbench. No more manual data entry or timeout errors.
             </p>
+            
+            {/* CORRECT BUTTON LINKS */}
             <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button asChild size="lg" className="group min-w-52">
                 <Link href="/architecture">
