@@ -1,28 +1,15 @@
-import {
-  ArrowDown,
-  Braces,
-  Cloud,
-  Database,
-  Layers,
-  ListChecks,
-  RefreshCcw,
-  ShieldCheck,
-  Timer,
-  Zap,
-} from 'lucide-react';
+// app/architecture/page.tsx
+import Link from 'next/link';
+import { ArrowLeft, Cloud, Layers, Zap, Database, Braces, Timer, ShieldCheck, RefreshCcw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 
-function FlowNode({
-  icon: Icon,
-  title,
-  subtitle,
-  detail,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  title: string;
-  subtitle: string;
-  detail: string;
+function FlowNode({ icon: Icon, title, subtitle, detail }: { 
+  icon: React.ComponentType<{ className?: string }>; 
+  title: string; 
+  subtitle: string; 
+  detail: string; 
 }) {
   return (
     <div className="flex items-start gap-4 rounded-xl border border-border/70 bg-card p-5 transition-colors hover:border-primary/40">
@@ -41,7 +28,9 @@ function FlowNode({
 function FlowArrow({ label }: { label?: string }) {
   return (
     <div className="flex flex-col items-center py-1">
-      <ArrowDown className="h-4 w-4 text-primary/70" />
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary/70">
+        <path d="M12 5v14M5 12l7 7 7-7"/>
+      </svg>
       {label ? (
         <span className="mt-1 rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
           {label}
@@ -68,7 +57,7 @@ const batching = [
     text: 'Every batch request demands a strict JSON schema (ref, description, quantity, unit, rate, confidence). Malformed responses are treated as batch failures, not silently parsed.',
   },
   {
-    icon: ListChecks,
+    icon: ShieldCheck,
     title: 'Confidence gating',
     text: 'Rows below an 80% confidence threshold flag the document for human review rather than being trusted blindly — the same gate the dashboard applies.',
   },
@@ -100,19 +89,24 @@ const errors = [
 export default function ArchitecturePage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <div className="mb-10">
-        <h1 className="text-3xl font-bold tracking-tight">Architecture</h1>
-        <p className="mt-2 leading-relaxed text-muted-foreground">
-          DocuParse runs on a fully serverless document-processing pipeline. The diagram below is
-          the production design; the dashboard exercises the exact same state machine in-browser so
-          the behavior can be explored end to end.
-        </p>
-      </div>
+      <Button asChild variant="ghost" className="mb-8 pl-0 hover:bg-transparent hover:text-primary">
+        <Link href="/">
+          <ArrowLeft className="mr-2 h-4 w-4" /> Back to Home
+        </Link>
+      </Button>
+      
+      <h1 className="text-3xl font-bold tracking-tight mb-2">System Architecture</h1>
+      <p className="text-xl text-muted-foreground mb-12">
+        A production-grade serverless pipeline designed for high-throughput document processing 
+        with enterprise reliability and cost efficiency.
+      </p>
 
-      {/* Flow diagram */}
+      {/* Pipeline Visualization */}
       <section className="mb-14">
-        <h2 className="mb-6 text-xl font-semibold">Request flow</h2>
-        <div className="mx-auto max-w-2xl">
+        <h2 className="mb-6 text-xl font-semibold flex items-center gap-2">
+          <Cloud className="h-6 w-6 text-primary" /> Request Flow
+        </h2>
+        <div className="mx-auto max-w-2xl space-y-2">
           <FlowNode
             icon={Cloud}
             title="1. Cloudflare Worker — Upload API"
@@ -150,9 +144,9 @@ export default function ArchitecturePage() {
         </div>
       </section>
 
-      {/* Batching strategy */}
+      {/* Batching Strategy */}
       <section className="mb-14">
-        <h2 className="mb-6 text-xl font-semibold">Batching strategy</h2>
+        <h2 className="mb-6 text-xl font-semibold">Batching Strategy</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {batching.map(({ icon: Icon, title, text }) => (
             <Card key={title} className="border-border/60">
@@ -170,9 +164,9 @@ export default function ArchitecturePage() {
         </div>
       </section>
 
-      {/* Error handling */}
+      {/* Error Handling */}
       <section className="mb-14">
-        <h2 className="mb-6 text-xl font-semibold">Error handling</h2>
+        <h2 className="mb-6 text-xl font-semibold">Error Handling</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {errors.map(({ icon: Icon, title, text }) => (
             <Card key={title} className="border-border/60">
@@ -190,7 +184,7 @@ export default function ArchitecturePage() {
         </div>
       </section>
 
-      {/* Implementation mapping */}
+      {/* Implementation Mapping */}
       <section>
         <Card className="border-primary/30 bg-primary/5">
           <CardHeader>
