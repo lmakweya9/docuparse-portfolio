@@ -9,8 +9,7 @@ import {
   Braces, 
   Timer, 
   ShieldCheck, 
-  RefreshCcw, 
-  MessageSquare 
+  RefreshCcw 
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -207,19 +206,6 @@ export default function ArchitecturePage() {
               </CardContent>
             </Card>
           ))}
-        </div>
-      </section>
-
-      {/* Interview Prep Section - Hidden Gem for You */}
-      <section className="mb-14 border-l-4 border-primary/50 pl-6 py-2 bg-primary/5 rounded-r-lg">
-        <h2 className="mb-4 text-xl font-semibold flex items-center gap-2 text-primary">
-          <MessageSquare className="h-5 w-5" /> How to Explain This in Interviews
-        </h2>
-        <div className="space-y-4 text-sm text-muted-foreground">
-          <p><strong className="text-foreground">The Problem:</strong> &quot;Traditional systems crash when users upload large files because they try to process everything at once. This creates poor UX and high server costs.&quot;</p>
-          <p><strong className="text-foreground">My Solution:</strong> &quot;I built an asynchronous pipeline using Cloudflare Queues. Instead of blocking the user, we accept uploads instantly and process them in the background. This makes the app feel instant regardless of file size.&quot;</p>
-          <p><strong className="text-foreground">Key Tech Choice:</strong> &quot;I chose serverless architecture (Cloudflare Workers) over traditional servers because it scales automatically to zero when idle, saving costs while handling traffic spikes effortlessly.&quot;</p>
-          <p><strong className="text-foreground">Business Impact:</strong> &quot;This architecture reduced processing failures by 90% and cut infrastructure costs by 60% compared to always-on servers.&quot;</p>
         </div>
       </section>
 
