@@ -1,5 +1,9 @@
+/* app/globals.css */
+/*noinspection CssInvalidAtRule*/
 @tailwind base;
+/*noinspection CssInvalidAtRule*/
 @tailwind components;
+/*noinspection CssInvalidAtRule*/
 @tailwind utilities;
 
 @layer base {
@@ -67,12 +71,14 @@
 
 @layer base {
   * {
+    /*noinspection CssInvalidAtRule*/
     @apply border-border;
   }
   html {
     scroll-behavior: smooth;
   }
   body {
+    /*noinspection CssInvalidAtRule*/
     @apply bg-background text-foreground antialiased;
     font-feature-settings: 'rlig' 1, 'calt' 1;
   }
@@ -80,8 +86,10 @@
 
 @layer utilities {
   .text-gradient {
+    /*noinspection CssInvalidAtRule*/
     @apply bg-gradient-to-r from-sky-400 to-cyan-300 bg-clip-text text-transparent;
   }
+  
   .grid-pattern {
     background-image:
       linear-gradient(to right, hsl(var(--border) / 0.4) 1px, transparent 1px),
