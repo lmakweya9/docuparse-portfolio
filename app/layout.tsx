@@ -23,11 +23,11 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'DocuParse | Intelligent Document Extraction',
     description: 'Automate tender pricing with serverless AI. Extract structured financial data from complex PDFs in seconds.',
-    url: 'https://docuparse.vercel.app', // Update with your actual Vercel URL after deployment
+    url: 'https://docuparse.vercel.app',
     siteName: 'DocuParse',
     images: [
       {
-        url: '/og-image.png', // Create a 1200x630px banner image in /public folder
+        url: '/og-image.png',
         width: 1200,
         height: 630,
         alt: 'DocuParse Dashboard Preview',
