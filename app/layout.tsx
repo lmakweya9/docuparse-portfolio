@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import { Inter } from 'next/font/google';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { SiteHeader } from '@/components/site-header';
@@ -11,7 +12,11 @@ const inter = Inter({
   variable: '--font-inter',
 });
 
+const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://docuparse.vercel.app';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: 'DocuParse | AI Tender Processing Pipeline',
     template: '%s | DocuParse',
@@ -30,7 +35,7 @@ export const metadata: Metadata = {
     title: 'DocuParse | Intelligent Document Extraction',
     description:
         'Automate tender pricing with serverless AI. Extract structured financial data from complex PDFs in seconds.',
-    url: 'https://docuparse.vercel.app',
+    url: '/',
     siteName: 'DocuParse',
     images: [
       {
@@ -51,11 +56,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-                                     children,
-                                   }: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
       <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans antialiased`}>
