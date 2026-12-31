@@ -1,5 +1,4 @@
 'use client';
-
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -13,6 +12,7 @@ import {
 } from 'lucide-react';
 import { pipeline } from '@/lib/mock-pipeline';
 import { STATUS_META, type DocumentJob } from '@/lib/types';
+import { validateFile } from '@/lib/validators';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -34,9 +34,9 @@ type DragState = 'idle' | 'over';
 export default function DashboardPage() {
   const [jobs, setJobs] = useState<DocumentJob[]>([]);
   const [dragState, setDragState] = useState<DragState>('idle');
+  const [exportingJobId, setExportingJobId] = useState<string | null>(null);
 
-  // TODO: Replace mock pipeline subscription with a Supabase realtime
-  // subscription: supabase.channel('documents').on('postgres_changes', ...).
+  // Subscribe to mock pipeline state changes
   useEffect(() => {
     setJobs(pipeline.getAll());
     return pipeline.subscribe((job) => {
@@ -55,19 +55,23 @@ export default function DashboardPage() {
     [jobs]
   );
 
+  // Production-grade file validation before enqueueing
   const handleFiles = useCallback(
     (files: FileList | null) => {
       if (!files || files.length === 0) return;
+
       Array.from(files).forEach((file) => {
-        // Demo-mode validation: any non-empty file is accepted; page count is
-        // mocked. In production the Worker enforces size/type server-side.
-        const sizeKb = Math.max(1, Math.round(file.size / 1024)) || 240 + Math.round(Math.random() * 4000);
-        const pageCount = Math.max(1, Math.min(500, Math.round(sizeKb / 55) || 1));
-        pipeline.enqueue({
-          name: file.name,
-          sizeKb,
-          pageCount,
-        });
+        const validation = validateFile(file);
+
+        if (!validation.valid) {
+          toast.error('Upload Failed', { description: validation.error });
+          return;
+        }
+
+        const sizeKb = Math.max(1, Math.round(file.size / 1024));
+        const pageCount = Math.max(1, Math.min(500, Math.round(sizeKb / 55)));
+
+        pipeline.enqueue({ name: file.name, sizeKb, pageCount });
         toast.success('Queued for processing', {
           description: `${file.name} — ${pageCount} pages queued`,
         });
@@ -76,29 +80,40 @@ export default function DashboardPage() {
     []
   );
 
-  const exportCsv = (job: DocumentJob) => {
-    const header = 'Ref,Description,Quantity,Unit,Unit Price,Confidence,Edited';
-    const rows = job.lines.map((l) =>
-      [
-        l.ref,
-        `"${l.description.replace(/"/g, '""')}"`,
-        l.quantity,
-        l.unit,
-        l.unitPrice.toFixed(2),
-        l.confidence.toFixed(2),
-        l.edited ? 'yes' : 'no',
-      ].join(',')
-    );
-    const blob = new Blob([[header, ...rows].join('\n')], {
-      type: 'text/csv;charset=utf-8',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${job.fileName.replace(/\.[^.]+$/, '')}-extracted.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success('Exported CSV', { description: `${job.lines.length} line items` });
+  // Optimistic UI for CSV export with loading state
+  const exportCsv = async (job: DocumentJob) => {
+    setExportingJobId(job.id);
+    try {
+      const header = 'Ref,Description,Quantity,Unit,Unit Price,Confidence,Edited';
+      const rows = job.lines.map((l) =>
+        [
+          l.ref,
+          `"${l.description.replace(/"/g, '""')}"`,
+          l.quantity,
+          l.unit,
+          l.unitPrice.toFixed(2),
+          l.confidence.toFixed(2),
+          l.edited ? 'yes' : 'no',
+        ].join(',')
+      );
+
+      const blob = new Blob([[header, ...rows].join('\n')], {
+        type: 'text/csv;charset=utf-8',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${job.fileName.replace(/\.[^.]+$/, '')}-extracted.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      await new Promise((r) => setTimeout(r, 300)); // Simulate network delay
+      toast.success('Exported CSV', { description: `${job.lines.length} line items exported` });
+    } catch {
+      toast.error('Export failed', { description: 'Please try again.' });
+    } finally {
+      setExportingJobId(null);
+    }
   };
 
   return (
@@ -116,8 +131,7 @@ export default function DashboardPage() {
         <CardHeader>
           <CardTitle className="text-lg">Upload documents</CardTitle>
           <CardDescription>
-            Drag and drop files, or click to browse. Nothing leaves your browser — files are
-            read only for name and size.
+            Drag and drop PDFs, or click to browse. Files are validated locally before processing.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -141,6 +155,7 @@ export default function DashboardPage() {
           >
             <input
               type="file"
+              accept=".pdf,application/pdf"
               multiple
               className="hidden"
               onChange={(e) => {
@@ -158,10 +173,10 @@ export default function DashboardPage() {
             </span>
             <div>
               <p className="font-medium">
-                {dragState === 'over' ? 'Drop to enqueue' : 'Drag files here or click to upload'}
+                {dragState === 'over' ? 'Drop to enqueue' : 'Drag PDFs here or click to upload'}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Supported formats · any file type · up to 500+ pages
+                PDF only · Max 50MB · Up to 500+ pages
               </p>
             </div>
           </label>
@@ -185,14 +200,14 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      {/* Jobs */}
+      {/* Jobs list */}
       {jobs.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
             <FileText className="h-10 w-10 text-muted-foreground/50" />
             <p className="font-medium">No documents yet</p>
             <p className="max-w-sm text-sm text-muted-foreground">
-              Upload a file above to see the mock queue, batching progress and extraction results.
+              Upload a PDF above to see the mock queue, batching progress and extraction results.
             </p>
           </CardContent>
         </Card>
@@ -203,6 +218,7 @@ export default function DashboardPage() {
               key={job.id}
               job={job}
               onExport={() => exportCsv(job)}
+              isExporting={exportingJobId === job.id}
               onRetry={() => pipeline.retry(job.id)}
               onRemove={() => {
                 pipeline.remove(job.id);
@@ -220,12 +236,14 @@ export default function DashboardPage() {
 function JobCard({
   job,
   onExport,
+  isExporting,
   onRetry,
   onRemove,
   onUpdateLine,
 }: {
   job: DocumentJob;
   onExport: () => void;
+  isExporting: boolean;
   onRetry: () => void;
   onRemove: () => void;
   onUpdateLine: (lineId: string, patch: { description?: string; quantity?: number; unitPrice?: number }) => void;
@@ -250,9 +268,13 @@ function JobCard({
               {meta.label}
             </Badge>
             {job.status === 'complete' || job.status === 'review' ? (
-              <Button size="sm" variant="secondary" onClick={onExport}>
-                <Download className="mr-1.5 h-3.5 w-3.5" />
-                Export CSV
+              <Button size="sm" variant="secondary" onClick={onExport} disabled={isExporting}>
+                {isExporting ? (
+                  <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Download className="mr-1.5 h-3.5 w-3.5" />
+                )}
+                {isExporting ? 'Exporting...' : 'Export CSV'}
               </Button>
             ) : null}
             {job.status === 'failed' ? (
