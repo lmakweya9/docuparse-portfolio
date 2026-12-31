@@ -33,42 +33,42 @@ export function SiteHeader() {
           </span>
           </Link>
 
-          <nav className="flex items-center gap-1">
-            {links.map(({ href, label, icon: Icon }) => {
-              const active = pathname === href;
-              return (
-                  <Link
-                      key={href}
-                      href={href}
-                      className={cn(
-                          'flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                          active
-                              ? 'bg-primary/10 text-primary'
-                              : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                      )}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span className="hidden sm:inline">{label}</span>
-                  </Link>
-              );
-            })}
-            <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Toggle theme"
-                onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-                className="ml-2"
-            >
-              {!mounted ? (
-                  <Moon className="h-4 w-4" />
-              ) : resolvedTheme === 'light' ? (
-                  <Sun className="h-4 w-4" />
-              ) : (
-                  <Moon className="h-4 w-4" />
-              )}
-            </Button>
-          </nav>
-        </div>
-      </header>
+        <nav className="flex items-center gap-1">
+          {links.map(({ href, label, icon: Icon }) => {
+            const active = pathname === href;
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={cn(
+                  'flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                  active
+                    ? 'bg-primary/10 text-primary'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                )}
+              >
+                <Icon className="h-4 w-4" />
+                <span className="hidden sm:inline">{label}</span>
+              </Link>
+            );
+          })}
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Toggle theme"
+            onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+            className="ml-2"
+          >
+            {!mounted ? (
+              <Moon className="h-4 w-4" />
+            ) : resolvedTheme === 'light' ? (
+              <Sun className="h-4 w-4" />
+            ) : (
+              <Moon className="h-4 w-4" />
+            )}
+          </Button>
+        </nav>
+      </div>
+    </header>
   );
 }
